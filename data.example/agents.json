@@ -1,0 +1,13 @@
+{
+  "items": [
+    {"name": "newsletter-writer", "kind": "스킬", "device": "laptop", "uses30": 14, "desc": "뉴스레터 초안 쓰기"},
+    {"name": "proposal-draft", "kind": "스킬", "device": "laptop", "uses30": 9, "desc": "제안서 초안"},
+    {"name": "mail-reply", "kind": "스킬", "device": "desktop", "uses30": 6, "desc": "메일 답장 초안"},
+    {"name": "fact-checker", "kind": "에이전트", "device": "laptop", "uses30": 5, "desc": "글의 사실 확인"},
+    {"name": "weekly-coach", "kind": "에이전트", "device": "desktop", "uses30": 4, "desc": "주간 목표 점검"},
+    {"name": "old-translator", "kind": "스킬", "device": "laptop", "uses30": 0, "desc": "번역"},
+    {"name": "slide-maker-v1", "kind": "스킬", "device": "laptop", "uses30": 0, "desc": "슬라이드 만들기 옛 판"},
+    {"name": "test-agent", "kind": "에이전트", "device": "server", "uses30": 0, "desc": "시험용"},
+    {"name": "seo-check", "kind": "스킬", "device": "desktop", "uses30": 0, "desc": "검색 최적화 점검"}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "destinations": [
+    {"id": "chat", "name": "메신저", "note": "바로 옴"},
+    {"id": "mail", "name": "이메일", "note": "모아서 봄"}
+  ],
+  "alerts": [
+    {"name": "아침 브리핑", "from": "server", "to": "chat", "when": "07:00", "freq": "매일"},
+    {"name": "저녁 정리", "from": "server", "to": "chat", "when": "18:00", "freq": "매일"},
+    {"name": "봇 이상", "from": "server", "to": "chat", "when": "수시", "freq": "있을 때만"},
+    {"name": "디스크 부족", "from": "desktop", "to": "chat", "when": "06:00 · 18:00", "freq": "있을 때만"},
+    {"name": "어제 요약", "from": "desktop", "to": "mail", "when": "06:30", "freq": "매일"},
+    {"name": "주간 보고", "from": "desktop", "to": "mail", "when": "일 06:00", "freq": "매주"},
+    {"name": "월간 회고", "from": "desktop", "to": "mail", "when": "말일 20:30", "freq": "매월"},
+    {"name": "승인 요청", "from": "laptop", "to": "chat", "when": "수시", "freq": "있을 때만"}
+  ],
+  "overlaps": [
+    {"name": "아침 보고 2개", "items": ["서버 07:00 아침 브리핑", "데스크톱 06:30 어제 요약"]}
+  ]
+}

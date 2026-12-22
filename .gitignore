@@ -1,0 +1,7 @@
+# 내 자료와 만든 화면은 깃허브에 올리지 않습니다
+data/
+dist/
+.DS_Store
+__pycache__/
+*.pyc
+.env*

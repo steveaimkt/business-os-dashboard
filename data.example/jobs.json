@@ -1,0 +1,17 @@
+{
+  "jobs": [
+    {"name": "메신저 봇", "device": "server", "cycle": "always", "when": "늘 켜짐", "out": "메신저"},
+    {"name": "봇 상태 확인", "device": "server", "cycle": "always", "when": "10분마다", "out": "이상할 때만"},
+    {"name": "아침 브리핑", "device": "server", "cycle": "daily", "when": "07:00", "out": "메신저"},
+    {"name": "뉴스 모으기", "device": "server", "cycle": "daily", "when": "06:00", "out": "지식베이스"},
+    {"name": "저녁 정리", "device": "server", "cycle": "daily", "when": "18:00", "out": "메신저"},
+    {"name": "문의 숫자 세기", "device": "server", "cycle": "weekly", "when": "월 08:00", "out": "지식베이스"},
+    {"name": "백업", "device": "desktop", "cycle": "daily", "when": "04:30", "out": "파일"},
+    {"name": "지식 넣기", "device": "desktop", "cycle": "daily", "when": "05:30", "out": "지식베이스"},
+    {"name": "디스크 확인", "device": "desktop", "cycle": "daily", "when": "06:00 · 18:00", "out": "이상할 때만"},
+    {"name": "주간 보고", "device": "desktop", "cycle": "weekly", "when": "일 06:00", "out": "이메일"},
+    {"name": "월간 회고", "device": "desktop", "cycle": "monthly", "when": "말일 20:30", "out": "이메일"},
+    {"name": "대화 기록 저장", "device": "laptop", "cycle": "always", "when": "대화할 때", "out": "지식베이스"},
+    {"name": "옛 크롤러", "device": "laptop", "cycle": "unknown", "when": "", "out": "", "off": true}
+  ]
+}

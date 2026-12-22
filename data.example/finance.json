@@ -1,0 +1,17 @@
+{
+  "unit": "만 원",
+  "balance": 2400,
+  "receivables": [
+    {"name": "예시 고객사 A", "amount": 330, "due": "2027-01-10", "state": "입금 전"},
+    {"name": "예시 고객사 B", "amount": 220, "due": "2026-12-30", "state": "입금 전"},
+    {"name": "예시 고객사 C", "amount": 110, "due": "2026-12-28", "state": "입금 확인"}
+  ],
+  "fixed": [
+    {"name": "사무실", "amount": 80, "day": 1},
+    {"name": "소프트웨어 구독", "amount": 45, "day": 15},
+    {"name": "외주", "amount": 175, "day": 25}
+  ],
+  "taxes": [
+    {"date": "2027-01-25", "t": "부가세 확정 신고", "state": "준비 중", "missing": 2, "estimate": 180}
+  ]
+}

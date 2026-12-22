@@ -1,0 +1,16 @@
+{
+  "unit": "만 원",
+  "months": [
+    {"m": "2027-01", "target": 1000, "actual": 320},
+    {"m": "2027-02", "target": 1100, "actual": null},
+    {"m": "2027-03", "target": 1200, "actual": null},
+    {"m": "2027-04", "target": 1300, "actual": null},
+    {"m": "2027-05", "target": 1400, "actual": null},
+    {"m": "2027-06", "target": 1500, "actual": null}
+  ],
+  "lines": [
+    {"name": "기업 교육", "target": 600, "kpi": "제안 5건", "now": "2건", "jobs": ["문의 숫자 세기"]},
+    {"name": "온라인 강의", "target": 300, "kpi": "수강생 50명", "now": "18명", "jobs": []},
+    {"name": "뉴스레터", "target": 100, "kpi": "구독자 1만", "now": "6,200", "jobs": ["뉴스 모으기", "아침 브리핑"]}
+  ]
+}
