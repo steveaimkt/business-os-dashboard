@@ -76,9 +76,19 @@ def check(folder):
         if a.get("to") not in to: err.append(f"alerts.json 「{a.get('name')}」: 없는 받는 곳 {a.get('to')}")
     for a in d["agents"]["items"]:
         if a.get("device") not in dev: err.append(f"agents.json 「{a.get('name')}」: 없는 기기 {a.get('device')}")
+    lines = {x.get("name") for x in d["business"]["lines"]}
+    teams = d["agents"].get("teams", [])  # 없어도 됩니다
+    if not isinstance(teams, list): err.append("agents.json 의 teams 는 목록 [ ] 이어야 합니다"); teams = []
+    for i, t in enumerate(teams, 1):
+        if not isinstance(t, dict) or not t.get("name"): err.append(f"agents.json teams {i}번째: name 이 비었습니다"); continue
+        if t.get("device") not in dev: err.append(f"agents.json 팀 「{t['name']}」: 없는 기기 {t.get('device')}")
+        if t.get("line") and t["line"] not in lines: err.append(f"agents.json 팀 「{t['name']}」: business.json 에 없는 사업 「{t['line']}」")
+        m = t.get("members", [])
+        if not isinstance(m, list) or any(not isinstance(x, dict) or not x.get("name") for x in m): err.append(f"agents.json 팀 「{t['name']}」: members 는 name 이 있는 목록이어야 합니다")
     for l in d["business"]["lines"]:
         for j in l.get("jobs") or []:
             if j not in jobs: err.append(f"business.json 「{l.get('name')}」: jobs.json 에 없는 업무 「{j}」")
+        if not isinstance(l.get("next", []), list): err.append(f"business.json 「{l.get('name')}」: next 는 목록 [ ] 이어야 합니다")
     return err
 
 

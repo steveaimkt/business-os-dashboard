@@ -33,8 +33,8 @@ main{padding:28px 32px 60px;max-width:1180px;width:100%}
 .card h3{font-size:16px;margin:0 0 4px}.card .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .chain{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:26px;margin:0;padding:0}
-.chain li{position:relative}
-.chain li+li::before{content:"→";position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chain>li{position:relative}
+.chain>li+li::before{content:"→";position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .chain .b{width:100%;height:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:14px}
 .chain button.b:hover{border-color:var(--muted)}
 .chain b{display:block;font-size:23px;font-variant-numeric:tabular-nums;margin:2px 0}
@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:500;color:var(--muted);font-size:13px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
-.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.n{text-align:right;padding-right:28px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{max-height:460px;overflow:auto}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -72,12 +72,24 @@ tr:last-child td{border-bottom:0}
 .flow .l.off path{opacity:.07}.flow .b.off{opacity:.4}
 .flow .b:focus-visible rect,.flow .l:focus-visible path{stroke:var(--accent);stroke-width:2.5}
 .empty{color:var(--muted);margin:0}
+th button{background:none;border:0;padding:0;font:inherit;color:inherit}th button:hover,th[aria-sort] button{color:var(--ink)}
+thead th{position:sticky;top:0;background:var(--card)}
+.tabs{flex-wrap:wrap}.btn[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--line)}.lane:last-of-type{border-bottom:0}
+.lane>div:first-child b{display:block}.lane small{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tile{text-align:left;background:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tile b,.tile small{display:block}.tile:hover{border-color:var(--muted)}
+.tile[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pick{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}.pick .tiles{grid-template-columns:minmax(0,1fr);align-content:start}
+.next{margin:22px 8px 0;border-top:1px solid var(--line);padding-top:14px}.next h2{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 6px}
+.next li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 10px;padding:6px 0;font-size:13.5px}.next ol{list-style:none;margin:0;padding:0}.next time{font-variant-numeric:tabular-nums;color:var(--muted)}
+.list label{display:flex;gap:10px;flex:1 1 160px;cursor:pointer}.list input{accent-color:var(--accent);width:18px;height:18px}
 @media (max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 16px 48px}.two{grid-template-columns:minmax(0,1fr)}
-.chain{grid-auto-flow:row;gap:24px}.chain li+li::before{content:"↓";left:50%;top:-24px;transform:translateX(-50%)}}
+.next{display:none}.lane,.pick{grid-template-columns:minmax(0,1fr)}.chain{grid-auto-flow:row;gap:24px}.chain>li+li::before{content:"↓";left:50%;top:-24px;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
-<div class="shell"><aside><h1 id="title"></h1><p id="purpose"></p><nav aria-label="메뉴"></nav></aside><main id="main" tabindex="-1"></main></div>
+<div class="shell"><aside><h1 id="title"></h1><p id="purpose"></p><nav aria-label="메뉴"></nav><div class="next" id="next"></div></aside><main id="main" tabindex="-1"></main></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 (()=>{
@@ -92,14 +104,21 @@ const num=v=>v==null?'자료 전':Number(v).toLocaleString('ko-KR'),sum=(a,f)=>a
 const badge=(t,c)=>E('span',{class:'badge '+(c||'')},t),dev=id=>DEV.find(d=>d.id===id)||{id,name:id||'모름',color:'#8a8f98'};
 const card=(t,s,...k)=>E('section',{class:'card'},E('h3',null,t),s?E('p',{class:'sub'},s):null,...k);
 const list=(rows,none)=>rows.length?E('ul',{class:'list'},rows.map(r=>E('li',null,...r))):E('p',{class:'empty'},none||'아직 자료가 없어요.');
-const table=(heads,rows,none)=>rows.length?E('div',{class:'scroll'},E('table',null,E('thead',null,E('tr',null,heads.map(h=>E('th',{class:h[1]||null},h[0])))),E('tbody',null,rows.map(r=>E('tr',null,r.map((c,i)=>E('td',{class:heads[i][1]||null},c))))))):E('p',{class:'empty'},none||'아직 자료가 없어요.');
+/* 표: 제목을 누르면 오름차순 · 내림차순. 모르는 값은 늘 맨 아래 */
+const table=(heads,rows,none)=>{if(!rows.length)return E('p',{class:'empty'},none||'아직 자료가 없어요.');
+ const txt=c=>(c instanceof Node?c.textContent:String(c??'')).trim().replace(/(\d),(?=\d)/g,'$1'),blank=t=>!t||t==='모름'||t==='자료 전',body=E('tbody');let by=-1,dir=1;
+ const ths=heads.map((x,i)=>E('th',{class:x[1]||null},x[2]?x[0]:E('button',{type:'button',on:{click:()=>{dir=by===i?-dir:1;by=i;paint()}}},x[0]))),trs=rows.map(r=>[r.map(txt),E('tr',null,r.map((c,i)=>E('td',{class:heads[i][1]||null},c)))]);
+ function paint(){if(by>=0)trs.sort((a,b)=>{const x=a[0][by],y=b[0][by];return blank(x)-blank(y)||dir*x.localeCompare(y,'ko',{numeric:true})});ths.forEach((t,i)=>{const b=t.querySelector('button');if(!b)return;b.textContent=heads[i][0]+(i===by?(dir>0?' ↑':' ↓'):'');i===by?t.setAttribute('aria-sort',dir>0?'ascending':'descending'):t.removeAttribute('aria-sort')});body.replaceChildren(...trs.map(t=>t[1]))}
+ paint();return E('div',{class:'scroll',tabindex:0},E('table',null,E('thead',null,E('tr',null,ths)),body))};
+/* 하위 탭: [[이름, 화면 함수]] */
+const tabs=list=>{let on=0;const bar=E('div',{class:'tabs'}),wrap=E('div'),paint=()=>{bar.replaceChildren(...list.map(([t],i)=>E('button',{type:'button',class:'btn','aria-pressed':String(i===on),on:{click:()=>{on=i;paint();bar.children[i].focus()}}},t)));wrap.replaceChildren(...list[on][1]())};paint();return [bar,wrap]};
 const chain=items=>E('ol',{class:'chain'},items.map(i=>E('li',null,E(i.go?'button':'div',{type:i.go?'button':null,class:'b'+(i.v==null?' none':''),on:i.go?{click:i.go}:{}},E('span',null,i.t),E('b',null,i.v==null?'자료 전':i.v),E('small',null,i.s||'')))));
 /* 요청 버튼: 아무것도 직접 바꾸지 않고, AI에게 붙여 넣을 문장만 복사합니다 */
 const ask=(label,msg)=>{const b=E('button',{type:'button',class:'btn'},label);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);b.textContent='복사함'}catch(e){b.replaceWith(E('textarea',{rows:3,style:'width:100%',readonly:''},msg))}});return b};
 /* 흐름 그림: 왼쪽 → 오른쪽, 띠의 굵기가 개수. 누르면 pick([왼쪽,오른쪽]) */
 function flow(o){
  const NS='http://www.w3.org/2000/svg',S=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e},box=E('div',{class:'flow'});let sel=null,last=0;
- if(!o.links.some(x=>x.n)){box.append(E('p',{class:'empty'},'아직 자료가 없어요.'));return {el:box,clear(){}}}
+ if(!o.links.some(x=>x.n)){box.append(E('p',{class:'empty'},'아직 자료가 없어요.'));return {el:box,clear(){},set(){}}}
  const eq=(a,b)=>a&&a[0]===b[0]&&a[1]===b[1],pick=s=>{sel=s&&eq(sel,s)?null:s;draw(1);o.pick&&o.pick(sel)};
  const act=(g,s,label)=>{const key=s.join('|');for(const [k,v] of [['role','button'],['tabindex',0],['aria-label',label],['aria-pressed',!!eq(sel,s)],['data-k',key]])g.setAttribute(k,v);g.append(S('title',{},label));g.addEventListener('click',()=>pick(s));
   g.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();pick(s);[...box.querySelectorAll('g')].find(x=>x.dataset.k===key)?.focus()})};
@@ -113,41 +132,62 @@ function flow(o){
   [[L,0,0],[R,W-NW,1]].forEach(([arr,x,right])=>arr.forEach(a=>{const s=right?['',a.k]:[a.k,''],g=S('g',{class:'b'+(hit(...s)?'':' off')}),cy=a.y+a.h/2;g.append(S('rect',{x:x+.75,y:a.y+.75,width:NW-1.5,height:a.h-1.5,rx:12,style:a.c?'stroke:'+a.c:''}),S('text',{x:x+12,y:cy-4},a.t));
    if(!small)g.append(S('text',{x:x+12,y:cy+15,class:'s'},a.s||''));g.append(S('text',small?{x:x+12,y:cy+17,class:'c'}:{x:x+NW-12,y:cy+6,class:'c','text-anchor':'end'},String(a.n)));act(g,s,`${a.t} ${a.n}개`);svg.append(g)}));
   box.replaceChildren(svg)}
- new ResizeObserver(()=>draw()).observe(box);return {el:box,clear:()=>{sel=null;draw(1);o.pick&&o.pick(null)}}}
+ new ResizeObserver(()=>draw()).observe(box);return {el:box,clear:()=>{sel=null;draw(1);o.pick&&o.pick(null)},set:s=>{sel=s;draw(1);o.pick&&o.pick(s)}}}
 const count=(rows,l,r)=>{const m={};rows.forEach(x=>{const a=l(x),b=r(x),k=JSON.stringify([a,b]);(m[k]=m[k]||{l:a,r:b,n:0}).n++});return Object.values(m)};
 /* ---------- 자료 ---------- */
 const jobs=D.jobs.jobs||[],al=D.alerts,alerts=al.alerts||[],items=D.agents.items||[],kb=D.knowledge,biz=D.business,fin=D.finance,todo=D.today;
 const CY=[['always','상시','늘 · 몇 분마다'],['daily','매일','시각이 정해진 일'],['weekly','매주','요일마다'],['monthly','매월','한 달에 한 번'],['unknown','주기 모름','확인이 필요해요']],cyc=j=>CY.some(c=>c[0]===j.cycle)?j.cycle:'unknown';
+const teams=D.agents.teams||[],working=teams.filter(t=>!t.off);
 const unused=items.filter(i=>i.uses30===0),jobNames=new Set(jobs.filter(j=>!j.off).map(j=>j.name)),linked=new Set((biz.lines||[]).flatMap(l=>l.jobs||[]).filter(n=>jobNames.has(n)));
 const month=(biz.months||[]).find(m=>m.m===TODAY.slice(0,7))||(D.example?(biz.months||[])[0]:null),devNodes=DEV.map(d=>({k:d.id,t:d.name,s:d.role,c:d.color}));
 /* ---------- 화면 ---------- */
+/* 끝낸 할 일은 이 브라우저에만 기억합니다. 자료 파일은 바꾸지 않습니다 */
+const KEY='bos-done',tid=t=>t.t+'|'+(t.due||'');let done=[];try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))done=v}catch(e){}
+const mark=(id,on)=>{done=on?[...done,id]:done.filter(x=>x!==id);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+function todoView(due){const box=E('div'),paint=()=>{const left=due.filter(t=>!done.includes(tid(t))),fin=due.filter(t=>done.includes(tid(t)));
+ box.replaceChildren(list(left.map(t=>[E('label',null,E('input',{type:'checkbox',on:{change:()=>{mark(tid(t),true);paint()}}}),t.t),t.due?badge(dday(t.due),days(t.due)<=2?'w':''):null]),'남은 할 일이 없어요.'),fin.length?E('p',{class:'filter',style:'margin:12px 0 0'},'끝냄 '+fin.length+'개',E('button',{type:'button',class:'btn',on:{click:()=>{mark(tid(fin[fin.length-1]),false);paint()}}},'하나 되돌리기')):'')};paint();return box}
+/* 팀 한 장: 묶음마다 한 줄, 누르면 그 팀의 에이전트와 스킬 구조가 나옵니다 */
+function teamBoard(title,sub,lanes){const out=E('div',{tabindex:-1});let on=null;const btns=new Map(),show=t=>{on=on===t?null:t;btns.forEach((b,x)=>b.setAttribute('aria-pressed',String(x===on)));
+  out.replaceChildren(on?card(on.name+' 구조',on.does||'',chain([{t:'시작',v:on.when||'부를 때',s:dev(on.device).name},...(on.members||[]).map(m=>({t:m.kind||'스킬',v:m.name,s:m.does||''})),{t:'결과',v:on.out||'모름',s:on.line||'운영'}])):'');if(on)out.scrollIntoView({block:'nearest'})};
+ return [card(title,sub,...lanes.map(l=>E('div',{class:'lane'},E('div',null,E('b',null,l.t),E('small',null,l.s||'')),l.teams.length?E('div',{class:'tiles'},l.teams.map(t=>{const b=E('button',{type:'button',class:'tile','aria-pressed':'false',on:{click:()=>show(t)}},E('b',null,t.name),E('small',null,(t.when||'부를 때')+' · '+(t.members||[]).length+'단계'));btns.set(t,b);return b})):E('div',null,badge('일하는 팀 없음','w'))))),out]}
 const V={
  today(){const due=[...(todo.todos||[])].sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))),plan=(todo.schedule||[]).filter(s=>s.date>=TODAY).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,10);
   return [card('한눈에 보는 흐름','봇이 일하고, 지식이 쌓이고, 자동화가 매출을 받칩니다. 칸을 누르면 그 화면으로 가요.',chain([
    {t:'봇 · 알림',v:alerts.length+'개',s:'알림 종류',go:()=>go('bot')},{t:'스킬 · 에이전트',v:items.length+'개',s:'30일 0번 '+unused.length+'개',go:()=>go('agents')},{t:kb.store.name,v:num(kb.store.pages),s:'쌓인 문서',go:()=>go('kb')},
    {t:'매출을 받치는 자동화',v:linked.size+'개',s:'켜진 업무 '+jobNames.size+'개 중',go:()=>go('biz')},{t:'이번 달 매출',v:month&&month.actual!=null?num(month.actual):null,s:month?'목표 '+num(month.target)+' '+biz.unit:'이번 달 칸이 없어요',go:()=>go('biz')}])),
-  E('div',{class:'two'},card('할 일','마감이 가까운 순서',list(due.map(t=>[E('span',{class:'grow'},t.t),t.due?badge(dday(t.due),days(t.due)<=2?'w':''):null]))),card('다가오는 일정','',list(plan.map(s=>[E('time',null,s.date.slice(5).replace('-','/')+' '+(s.time||'')),E('span',{class:'grow'},s.t)]),'오늘부터 잡힌 일정이 없어요.'))),
+  E('div',{class:'two'},card('할 일','마감이 가까운 순서 · 체크하면 목록에서 빠져요',todoView(due)),card('다가오는 일정','',list(plan.map(s=>[E('time',null,s.date.slice(5).replace('-','/')+' '+(s.time||'')),E('span',{class:'grow'},s.t)]),'오늘부터 잡힌 일정이 없어요.'))),
   card('결정할 것','결정은 이곳에만 모읍니다',list((todo.decisions||[]).map(d=>[E('span',{class:'grow'},E('b',null,d.t),E('br'),E('small',null,d.why||'')),d.urgent?badge('급함','w'):null])))]},
- bot(){let tab='jobs';const wrap=E('div'),bar=E('div',{class:'tabs'});const paint=()=>{bar.replaceChildren(...[['jobs','기기 · 업무'],['alerts','알림']].map(([k,t])=>E('button',{type:'button',class:'btn','aria-pressed':String(tab===k),on:{click:()=>{tab=k;paint()}}},t)));wrap.replaceChildren(...(tab==='jobs'?jobView():alertView()))};paint();return [bar,wrap]},
- agents(){const out=E('div'),st=i=>i.uses30==null?'모름':i.uses30?'씀':'안 씀',show=s=>{const r=items.filter(i=>!s||((!s[0]||i.device===s[0])&&(!s[1]||st(i)===s[1])));
-   out.replaceChildren(s?E('p',{class:'filter'},r.length+'개만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>f.clear()}},'전체 보기')):'',table([['이름'],['종류'],['기기'],['30일 사용','n'],['정리']],r.sort((a,b)=>(a.uses30??-1)-(b.uses30??-1)).map(i=>[E('span',null,E('b',null,i.name),E('br'),E('small',{style:'color:var(--muted)'},i.desc||'')),i.kind,dev(i.device).name,i.uses30==null?'모름':i.uses30+'번',i.uses30===0?ask('지우기 요청 복사',`${dev(i.device).name}의 ${i.kind} 「${i.name}」을 지워도 되는지 확인해 줘. 다른 곳에서 쓰는지 먼저 찾아보고, 내가 승인하기 전에는 지우지 마.`):'']))) };
-  const f=flow({label:'기기에서 사용 여부로 이어지는 그림',lh:'기기',rh:'최근 30일',left:devNodes,right:[{k:'씀',t:'쓰는 것',s:'1번 이상'},{k:'안 씀',t:'안 쓴 것',s:'정리 후보'},{k:'모름',t:'모름',s:'기록 없음'}],links:count(items,i=>i.device,st),pick:show});show(null);
-  return [card('무엇을 쓰고 무엇을 안 쓰나','스킬 · 에이전트 '+items.length+'개 · 누르면 아래 표가 바뀌어요',f.el),card('전체 목록','적게 쓴 순서',out)]},
- kb(){const src=kb.sources||[],rd=kb.readers||[];return [card('지식이 어디서 들어와 어디로 가나','',chain([{t:'들어오는 곳',v:src.length+'곳',s:'3일 넘게 멈춤 '+src.filter(s=>s.last&&days(s.last)<-3).length+'곳'},{t:kb.store.name,v:num(kb.store.pages),s:'쌓인 문서'},{t:'읽는 곳',v:rd.length+'곳',s:rd.map(r=>r.name).join(', ')}])),
-  card('들어오는 곳','마지막으로 들어온 날이 3일을 넘으면 표시해요',table([['이름'],['문서','n'],['마지막'],['상태']],src.map(s=>[s.name,num(s.count),s.last||'모름',!s.last?badge('모름'):days(s.last)<-3?badge(-days(s.last)+'일 멈춤','w'):badge('정상','g')]))),card('읽는 곳','',list(rd.map(r=>[E('b',null,r.name),E('small',null,r.note||'')])))]},
- biz(){const ms=biz.months||[],mx=Math.max(1,...ms.map(m=>Math.max(m.target||0,m.actual||0))),ls=biz.lines||[],mt=sum(ls,l=>l.target);return [card('무엇이 매출을 만드나','자동화가 0개인 사업이 먼저 볼 곳이에요',chain([{t:'자동화',v:linked.size+'개',s:'사업에 이어진 것',go:()=>go('bot')},{t:'사업',v:ls.length+'개',s:'자동화 없는 사업 '+ls.filter(l=>!(l.jobs||[]).some(j=>jobNames.has(j))).length+'개'},{t:'사업별 목표 합계',v:num(mt),s:biz.unit+' · 한 달'},{t:'이번 달',v:month&&month.actual!=null?num(month.actual):null,s:month&&month.target?'목표의 '+Math.round((month.actual||0)/month.target*100)+'%':''}])),
-  card('사업별','',table([['사업'],['월 목표','n'],['핵심 숫자'],['지금'],['받치는 자동화']],ls.map(l=>[E('b',null,l.name),num(l.target),l.kpi||'',l.now||'',(l.jobs||[]).length?l.jobs.map(j=>badge(j,jobNames.has(j)?'g':'w')):badge('없음','w')]))),
-  card('월별 매출','점선은 목표, 채운 칸은 실제 · '+biz.unit,E('div',{class:'months'},ms.map(m=>E('div',null,E('span',null,num(m.actual??m.target)),E('i',{style:'height:'+Math.max(6,Math.max(m.target||0,m.actual||0)/mx*120)+'px',title:m.m+' 목표 '+num(m.target)+' 실제 '+num(m.actual)},E('u',{style:'height:'+Math.min(100,(m.actual||0)/Math.max(m.target||0,m.actual||0,1)*100)+'%'})),E('span',null,Number(m.m.slice(5))+'월')))))]},
+ bot(){return tabs([['기기 · 업무',jobView],['알림',alertView]])},
+ agents(){const rest=teams.filter(t=>t.off);return tabs([
+  ['지금 일하는 팀',()=>teamBoard('지금 일하는 팀 '+working.length+'개','팀을 누르면 에이전트와 스킬 구조가 나와요',[...DEV.map(d=>({t:d.name,s:d.role,teams:working.filter(t=>t.device===d.id)})),...(rest.length?[{t:'쉬는 팀',s:'30일 동안 안 돎',teams:rest}]:[])])],
+  ['자동화 현황',()=>teamBoard('어느 사업을 어느 팀이 받치나','팀이 없는 사업이 다음에 만들 곳이에요',[...(biz.lines||[]).map(l=>({t:l.name,s:'월 목표 '+num(l.target),teams:working.filter(t=>t.line===l.name)})),{t:'운영',s:'사업을 두루 받치는 일',teams:working.filter(t=>!t.line)}])],
+  ['정리할 것',cleanView]])},
+ kb(){const src=kb.sources||[],rd=kb.readers||[],stop=s=>s.last&&days(s.last)<-3,kinds=[...new Set(src.map(s=>s.kind||'그 밖'))],out=E('div'),btns=[];
+  const show=k=>{btns.forEach(([x,b])=>b.setAttribute('aria-pressed',String(x===k)));const r=src.filter(s=>!k||(s.kind||'그 밖')===k);out.replaceChildren(k?E('p',{class:'filter'},k+' '+r.length+'곳만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>show(null)}},'전체 보기')):'',table([['이름'],['종류'],['문서','n'],['마지막'],['상태']],r.map(s=>[s.name,s.kind||'그 밖',num(s.count),s.last||'모름',!s.last?badge('모름'):stop(s)?badge(-days(s.last)+'일 멈춤','w'):badge('정상','g')])))};
+  const L=E('div',{class:'tiles'},kinds.map(k=>{const r=src.filter(s=>(s.kind||'그 밖')===k),b=E('button',{type:'button',class:'tile','aria-pressed':'false',on:{click:()=>show(b.getAttribute('aria-pressed')==='true'?null:k)}},E('b',null,k),E('small',null,num(sum(r,s=>s.count))+'개'+(r.some(stop)?' · 멈춘 곳 있음':'')));btns.push([k,b]);return b}));show(null);
+  const col=(t,s,x)=>E('li',null,E('div',{class:'b'},E('span',null,t),E('small',{style:'margin-bottom:10px'},s),x));
+  return [card('지식이 어디서 들어와 어디로 가나','들어오는 곳을 누르면 아래 목록이 걸러져요',E('ol',{class:'chain'},col('① 들어오는 곳',src.length+'곳 · 3일 넘게 멈춤 '+src.filter(stop).length+'곳',L),col('② '+kb.store.name,'한곳에 쌓입니다',E('b',null,num(kb.store.pages)+'개')),col('③ 꺼내 쓰는 곳',rd.length+'곳',list(rd.map(r=>[E('span',{style:'color:var(--ink)'},r.name),E('small',null,r.note||'')]))))),card('들어오는 곳 목록','마지막으로 들어온 날이 3일을 넘으면 표시해요',out)]},
+ biz(){return tabs([['한눈에',bizView],['사업별 계획',planView]])},
  fin(){const rc=fin.receivables||[],open=rc.filter(r=>r.state!=='입금 확인'),fx=fin.fixed||[],cost=sum(fx,f=>f.amount),tx=[...(fin.taxes||[])].sort((a,b)=>a.date.localeCompare(b.date)),next=tx.find(t=>days(t.date)>=0&&t.state!=='신고 완료');
   const run=fin.balance!=null&&cost?(fin.balance/cost).toFixed(1)+'개월':null,u=fin.unit;return [card('돈의 흐름','단위 '+u+' · 버틸 수 있는 기간 = 통장 잔액 ÷ 매달 고정 지출',chain([{t:'받을 돈',v:rc.length?num(sum(open,r=>r.amount)):null,s:open.length+'건'},{t:'통장 잔액',v:fin.balance==null?null:num(fin.balance),s:C.asOf.slice(0,10)+' 기준'},{t:'매달 고정 지출',v:fx.length?num(cost):null,s:fx.length+'개'},{t:'다음 세금',v:next&&next.estimate!=null?'약 '+num(next.estimate):null,s:next?next.t+' '+dday(next.date):''},{t:'버틸 수 있는 기간',v:run,s:'들어올 돈은 빼고 계산'}])),
   card('받을 돈','',table([['이름'],['금액','n'],['예정일'],['상태']],rc.map(r=>[r.name,num(r.amount),r.due||'',r.state==='입금 확인'?badge(r.state,'g'):r.due&&days(r.due)<0?badge(-days(r.due)+'일 늦음','w'):badge(r.state||'모름')]))),
   E('div',{class:'two'},card('매달 고정 지출','',table([['이름'],['날짜','n'],['금액','n']],fx.map(f=>[f.name,f.day?f.day+'일':'',num(f.amount)]))),card('세금 일정','',table([['날짜'],['내용'],['상태'],['빠진 자료','n']],tx.map(t=>[t.date,t.t,badge(t.state||'모름'),t.missing==null?'모름':t.missing+'개']))))]}
 };
-function jobView(){const out=E('div'),show=s=>{const r=s?jobs.filter(j=>(!s[0]||j.device===s[0])&&(!s[1]||cyc(j)===s[1])):jobs;out.replaceChildren(s?E('p',{class:'filter'},r.length+'개만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>f.clear()}},'전체 보기')):'',table([['언제'],['업무'],['기기'],['주기'],['결과가 가는 곳']],r.map(j=>[j.when||'모름',E('span',null,j.name,' ',j.off?badge('꺼짐','w'):''),dev(j.device).name,CY.find(c=>c[0]===cyc(j))[1],j.out||''])))};
+function planView(){const ls=biz.lines||[];if(!ls.length)return [card('사업별 계획','',list([]))];const out=E('div'),btns=ls.map((l,i)=>E('button',{type:'button',class:'tile',on:{click:()=>show(i)}},E('b',null,l.name),E('small',null,'월 목표 '+num(l.target))));
+ function show(i){const l=ls[i],tm=working.filter(t=>t.line===l.name);btns.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));out.replaceChildren(chain([{t:'받치는 팀',v:tm.length+'개',s:tm.map(t=>t.name).join(', ')||'아직 없음'},{t:'핵심 숫자 · 지금',v:l.now||null,s:l.kpi?'목표 '+l.kpi:''},{t:'월 목표',v:num(l.target),s:biz.unit}]),E('h3',{style:'margin-top:22px'},'목표'),E('p',{style:'margin:0'},l.goal||'아직 적지 않았어요.'),E('h3',{style:'margin-top:22px'},'다음 할 일'),list((l.next||[]).map(n=>[E('span',{class:'grow'},n)]),'아직 적지 않았어요.'))}
+ show(0);return [card('사업별 계획','왼쪽에서 사업을 고르면 하나만 크게 보여요',E('div',{class:'pick'},E('div',{class:'tiles'},btns),out))]}
+function bizView(){const ms=biz.months||[],mx=Math.max(1,...ms.map(m=>Math.max(m.target||0,m.actual||0))),ls=biz.lines||[],mt=sum(ls,l=>l.target);return [card('무엇이 매출을 만드나','자동화가 0개인 사업이 먼저 볼 곳이에요',chain([{t:'자동화',v:linked.size+'개',s:'사업에 이어진 것',go:()=>go('bot')},{t:'사업',v:ls.length+'개',s:'자동화 없는 사업 '+ls.filter(l=>!(l.jobs||[]).some(j=>jobNames.has(j))).length+'개'},{t:'사업별 목표 합계',v:num(mt),s:biz.unit+' · 한 달'},{t:'이번 달',v:month&&month.actual!=null?num(month.actual):null,s:month&&month.target?'목표의 '+Math.round((month.actual||0)/month.target*100)+'%':''}])),
+  card('사업별','',table([['사업'],['월 목표','n'],['핵심 숫자'],['지금'],['받치는 자동화']],ls.map(l=>[E('b',null,l.name),num(l.target),l.kpi||'',l.now||'',(l.jobs||[]).length?l.jobs.map(j=>badge(j,jobNames.has(j)?'g':'w')):badge('없음','w')]))),
+  card('월별 매출','점선은 목표, 채운 칸은 실제 · '+biz.unit,E('div',{class:'months'},ms.map(m=>E('div',null,E('span',null,num(m.actual??m.target)),E('i',{style:'height:'+Math.max(6,Math.max(m.target||0,m.actual||0)/mx*120)+'px',title:m.m+' 목표 '+num(m.target)+' 실제 '+num(m.actual)},E('u',{style:'height:'+Math.min(100,(m.actual||0)/Math.max(m.target||0,m.actual||0,1)*100)+'%'})),E('span',null,Number(m.m.slice(5))+'월')))))]}
+function cleanView(){const out=E('div'),st=i=>i.uses30==null?'모름':i.uses30?'씀':'안 씀',show=s=>{const r=items.filter(i=>!s||((!s[0]||i.device===s[0])&&(!s[1]||st(i)===s[1])));
+   out.replaceChildren(s?E('p',{class:'filter'},r.length+'개만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>f.clear()}},'전체 보기')):'',table([['이름'],['종류'],['기기'],['30일 사용','n'],['정리','',1]],r.sort((a,b)=>(a.uses30??-1)-(b.uses30??-1)).map(i=>[E('span',null,E('b',null,i.name),E('br'),E('small',{style:'color:var(--muted)'},i.desc||'')),i.kind,dev(i.device).name,i.uses30==null?'모름':i.uses30+'번',i.uses30===0?ask('지우기 요청 복사',`${dev(i.device).name}의 ${i.kind} 「${i.name}」을 지워도 되는지 확인해 줘. 다른 곳에서 쓰는지 먼저 찾아보고, 내가 승인하기 전에는 지우지 마.`):'']))) };
+  const f=flow({label:'기기에서 사용 여부로 이어지는 그림',lh:'기기',rh:'최근 30일',left:devNodes,right:[{k:'씀',t:'쓰는 것',s:'1번 이상'},{k:'안 씀',t:'안 쓴 것',s:'정리 후보'},{k:'모름',t:'모름',s:'기록 없음'}],links:count(items,i=>i.device,st),pick:show});show(null);
+  return [card('무엇을 쓰고 무엇을 안 쓰나','스킬 · 에이전트 '+items.length+'개 · 누르면 아래 표가 바뀌어요',f.el),card('전체 목록','적게 쓴 순서',out)]}
+function jobView(){const out=E('div'),chips=[['','전체',jobs.length],...CY.map(c=>[c[0],c[1],jobs.filter(j=>cyc(j)===c[0]).length])].filter(c=>c[2]).map(c=>E('button',{type:'button',class:'btn','data-c':c[0],on:{click:()=>c[0]?f.set(['',c[0]]):f.clear()}},c[1]+' '+c[2])),show=s=>{chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c?!!s&&!s[0]&&s[1]===b.dataset.c:!s)));const r=s?jobs.filter(j=>(!s[0]||j.device===s[0])&&(!s[1]||cyc(j)===s[1])):jobs;out.replaceChildren(s?E('p',{class:'filter'},r.length+'개만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>f.clear()}},'전체 보기')):'',table([['언제'],['업무'],['기기'],['주기'],['결과가 가는 곳']],r.map(j=>[j.when||'모름',E('span',null,j.name,' ',j.off?badge('꺼짐','w'):''),dev(j.device).name,CY.find(c=>c[0]===cyc(j))[1],j.out||''])))};
  const f=flow({label:'기기에서 주기로 이어지는 그림',lh:'기기',rh:'얼마나 자주',left:devNodes.map(d=>({...d,keep:true})),right:CY.map(c=>({k:c[0],t:c[1],s:c[2]})),links:count(jobs,j=>j.device,cyc),pick:show});show(null);
  const hr=(j)=>[...String(j.when||'').matchAll(/(\d{1,2}):\d{2}/g)].map(m=>+m[1]);
  const grid=E('div',{class:'hours'},E('div',{class:'in'},E('div',{class:'hr'},E('span'),[...Array(24).keys()].map(h=>E('span',{style:'text-align:center'},h%3?'':pad(h)))),DEV.map(d=>E('div',{class:'hr',style:'--c:'+d.color},E('b',null,d.name),[...Array(24).keys()].map(h=>{const n=jobs.filter(j=>!j.off&&j.device===d.id&&cyc(j)==='daily'&&hr(j).includes(h));return E('em',{class:n.length?'on':null,title:n.map(x=>x.name).join(', ')||null},n.length||'')})))));
- return [card('어느 기기가 언제 일하나','업무 '+jobs.length+'개 · 칸이나 띠를 누르면 아래 목록이 바뀌어요',f.el),card('하루 시간표','매일 도는 일만 · 칸 안 숫자는 그 시간에 시작하는 업무 수',grid),card('업무 목록','',out)]}
+ return [card('어느 기기가 언제 일하나','업무 '+jobs.length+'개 · 칸이나 띠를 누르면 아래 목록이 바뀌어요',f.el),card('하루 시간표','매일 도는 일만 · 칸 안 숫자는 그 시간에 시작하는 업무 수',grid),card('업무 목록','표 제목을 누르면 순서가 바뀌어요',E('div',{class:'tabs'},chips),out)]}
 function alertView(){const ds=al.destinations||[],ov=al.overlaps||[],out=E('div'),show=s=>{const r=alerts.filter(a=>!s||((!s[0]||a.from===s[0])&&(!s[1]||a.to===s[1])));out.replaceChildren(s?E('p',{class:'filter'},r.length+'개만 보는 중',E('button',{type:'button',class:'btn',on:{click:()=>f.clear()}},'전체 보기')):'',table([['언제'],['알림'],['보내는 곳'],['받는 곳'],['빈도']],r.map(a=>[a.when||'',a.name,dev(a.from).name,(ds.find(d=>d.id===a.to)||{name:a.to}).name,a.freq||''])))};
  const f=flow({label:'보내는 곳에서 받는 곳으로 이어지는 그림',lh:'보내는 곳',rh:'받는 곳',left:devNodes,right:ds.map(d=>({k:d.id,t:d.name,s:d.note})),links:count(alerts,a=>a.from,a=>a.to),pick:show});show(null);
  return [card('누가 보내고 어디로 오나','알림 종류 '+alerts.length+'개 · 누르면 아래 표가 바뀌어요',f.el),card('겹치는 알림','버튼은 요청 문장만 복사해요. 직접 끄지 않아요',list(ov.map(o=>[E('span',{class:'grow'},E('b',null,o.name),E('br'),E('small',null,(o.items||[]).join(' + '))),ask('합치기 요청 복사',`알림 「${o.name}」(${(o.items||[]).join(', ')})을 하나로 합치는 안을 만들어 줘. 내용이 정말 겹치는지 먼저 확인하고, 내가 승인하기 전에는 아무것도 끄지 마.`)]),'겹치는 알림이 없어요.')),card('알림 한 장','',out)]}
@@ -158,6 +198,12 @@ function go(k){if(!V[k])k='today';if(location.hash.slice(1)!==k)try{history.repl
  main.replaceChildren(E('div',{class:'head'},E('h2',null,MENU.find(m=>m[0]===k)[1]),E('span',null,C.asOf+' 기준'),old?badge('낡음','w'):null,D.example?badge('예시 자료'):null),...V[k]());scrollTo(0,0)}
 document.title=C.title;document.getElementById('title').textContent=C.title;document.getElementById('purpose').textContent=C.purpose||'';
 MENU.forEach(m=>nav.append(E('button',{type:'button','data-k':m[0],on:{click:()=>go(m[0])}},m[1],m[2]==null?null:E('small',null,String(m[2])))));
+/* 다음 실행: 매일 · 매주 업무의 when 에서 시각을 읽습니다. 창 높이에 따라 3~8개 */
+function nextRuns(){const n=new Date(),W='일월화수목금토',r=[];jobs.filter(j=>!j.off&&(j.cycle==='daily'||j.cycle==='weekly')).forEach(j=>{const w=String(j.when||''),ds=j.cycle==='weekly'?[...w.replace(/매주|요일/g,'')].map(c=>W.indexOf(c)).filter(x=>x>=0):null;if(ds&&!ds.length)return;
+  [...w.matchAll(/(\d{1,2}):(\d{2})/g)].forEach(m=>{for(let i=0;i<8;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,+m[1],+m[2]);if(d>n&&(!ds||ds.includes(d.getDay()))){r.push([d,j,i]);break}}})});
+ const top=r.sort((a,b)=>a[0]-b[0]).slice(0,Math.max(3,Math.min(8,Math.floor((innerHeight-440)/52)))),box=document.getElementById('next');box.hidden=!top.length;
+ box.replaceChildren(E('h2',null,'다음 실행'),E('ol',null,top.map(([d,j,i])=>E('li',null,E('time',null,pad(d.getHours())+':'+pad(d.getMinutes())),E('span',null,j.name,E('br'),E('small',{style:'color:var(--muted)'},(i===0?'오늘':i===1?'내일':W[d.getDay()]+'요일')+' · '+dev(j.device).name))))))}
+nextRuns();setInterval(nextRuns,60000);addEventListener('resize',nextRuns);
 addEventListener('hashchange',()=>go(location.hash.slice(1)));go(location.hash.slice(1));
 })();
 </script>
